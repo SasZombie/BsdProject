@@ -853,4 +853,93 @@ Accountant & /api/v1/requests/* & Can see its own requests and upload payments \
 \subsubsection{Admin}
 \includegraphics{media/UserManagement2.png} \\
 \includegraphics{media/Logs.png}
+
+\newpage
+\section{Backend and Security}
+
+\subsection{Security Pipeline}
+Cors policy is restricted to the frontend origin, with allowed headers and
+methods. On each call, the caller's token is extracted from
+the header and verified against the redis db cache. Each controller
+will verify the decoded user's role before letting any request
+reach the business logic.
+\subsection{Credential Hygiene}
+The passwords are stored using Argon2 with the parameters outlined in
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{llr}
+    \toprule
+    \textbf{Parameter} & \textbf{Value} \\
+    \midrule
+    Salt Length & 16 bytes       \\
+    Hash Length & 32 bytes       \\
+    Parallelism & 1 lane         \\
+    Memory Cost & 65,536 KiB (64 MiB) \\
+    Time Cost   & 3 iterations   \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Additionally, the db connections are strictly injected via enviroment variables and not hard-coded in the repository.
+
+\subsection{Layered Backend Directory Architecturess}
+The project is structured in distinct files that represend the separation of concerns
+\subsection{Controllers}
+Each controller is responsible for a single business logic: User controller, Requests controller, Admin Controller etc. They recive HTTP requests, validate the input, check permissions and return status codes based based on Servicies.\\
+\\
+\includegraphics[width=\linewidth, keepaspectratio]{media/Controller.png}
+\newpage
+\subsection{Servicies}
+Servicies are responsible for enforcing domain rules. They will either return the body for the HTTP response or throw an exception if a rule is violated, ex: User tries to change status of a transaction to pending. \\
+\\
+\includegraphics[width=\linewidth, keepaspectratio]{media/Service.png}
+
+\subsection{Repositories}
+Repositories handle the DB connections and querries. They are included only where needed. \\
+\includegraphics[width=\linewidth, keepaspectratio]{media/Repository.png}
+
+\subsection{Other files}
+Besides the aforementioned layers the project contains:
+\begin{enumerate}
+  \item Components
+  \item Config: Web Config, Security Config, Filters, Async Config 
+  \item Event
+  \item Listeners
+  \item Dto
+  \item Startup 
+  \item Model
+\end{enumerate}
+
+\subsection{Atomicity}
+To prevent erros or double transactions, the system enforces a Write Ahead lo:
+\begin{enumerate}
+\item When a request is approved, an event is triggered that signals an async function, so the main application doesnt stall, to start the transaction
+\item Before the transaction is started, a new entry in the DB is written in the form of: Transaction with ID X, is Started
+\item The transaction is started and the api call to the provider is stareted. 
+\item Depending on the api response, the transaction is either marked completed or failed
+\item If the system crashes during this transaction, on restart, the system checks for transactions with Started tag. If any is found then the system first checks the api provider for the status and if needed, retries the transaction and marks it as either completed or failed
+\end{enumerate}
+
+\section{Frontend}
+
+\subsection{Framework and Structure}
+The application is developed in Vue (Typescript) built with Vite and styled via Tailwind CSS. It is a component-driven architecture dividing pages into stateful container views and stateless, reusable UI components divided in:
+
+\begin{enumerate}
+\item Components: Actual .vue files that are served 
+\item Composables: Vue's way of separating script logic from fronend, including api calls and per-page logic
+\item Router: Routing logic  
+\item Style: Color definitions and tailwind declaration
+\item Types: Typescript types
+\end{enumerate}
+\newpage
+\subsection{Auth and Routes}
+Each token is stored inside the active javascript memory. It is automatically cleared when the tab is closed, or if the user goes on the log in page. Each requests attaches the \emph{Authorization: Bearer token} header. A non logged in client cannot access the dashboard without being logged in
+\includegraphics[width=\linewidth, keepaspectratio]{media/Routing.png}
+To not overwhelm the server with requests, the fronend has a Refresh button to request only the necessary information. Additionally, since the token expires every 15 minutes, if the user is active, the frontend will re-request a new token such that the user is not logged out.
+
+\includegraphics[width=\linewidth, keepaspectratio]{media/LogInPage.png} \\
+\includegraphics[width=\linewidth, keepaspectratio]{media/DashboardPage.png}
+
 \end{document}

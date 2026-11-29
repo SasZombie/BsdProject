@@ -9,6 +9,7 @@ import BaseNavigation from './BaseNavigation.vue'
 import type { Tab } from '../types/index.ts'
 import { onMounted, onUnmounted, ref } from 'vue'
 import BaseButton from './BaseButton.vue'
+import ThemeSelector from './ThemeSelector.vue'
 
 const renderLogic = useRoles(currentUser.value!.role)
 
@@ -52,6 +53,7 @@ onUnmounted(() => {
 
 <template>
 
+    <ThemeSelector />
     <div
         class="pointer-events-none fixed top-0 -left-20 h-full w-72 bg-gradient-to-r from-nuxtGreen/10 to-transparent blur-2xl">
     </div>
@@ -61,7 +63,7 @@ onUnmounted(() => {
     </div>
 
     <div class="flex items-center justify-between px-4 py-4">
-        <h3 class="text-2xl font-semibold text-white">Dashboard Overview</h3>
+        <h3 class="text-2xl font-semibold text-textColor">Dashboard Overview</h3>
         <BaseButton @click="logOut" text="Log Out"/>
     </div>
 

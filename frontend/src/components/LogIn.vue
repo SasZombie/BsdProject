@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useAuth } from '../composables/useAuth'
 import BaseInput from './BaseInput.vue'
 import BaseButton from './BaseButton.vue'
+import ThemeSelector from './ThemeSelector.vue'
 
 const username = ref('Admin')
 const password = ref('1')
@@ -60,13 +61,17 @@ const nodes = [
 
   </div>
 
+  <ThemeSelector />
+  <!-- <BaseButton @click="toggleTheme" class="p-2 border" text="🌕" /> -->
+
+
   <div class="flex min-h-screen items-center justify-center p-4">
     <div
       class="relative w-full max-w-md rounded-xl border border-nuxtGreen p-8 shadow-2xl shadow-nuxtGreen/30 backdrop-blur-md">
 
       <div class="flex flex-col items-center space-y-4">
 
-        <h2 class="w-full text-center text-xl font-bold tracking-tight text-white">
+        <h2 class="w-full text-center text-xl font-bold tracking-tight text-textColor">
           Login
         </h2>
 

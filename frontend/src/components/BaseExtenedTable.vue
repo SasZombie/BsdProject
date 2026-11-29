@@ -65,7 +65,7 @@ const emit = defineEmits<{
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-300">
 
-                <thead class="border-b border-slate-800 bg-slate-900/60 text-xs uppercase tracking-wider text-white">
+                <thead class="border-b border-slate-800 bg-slate-900/60 text-xs uppercase tracking-wider text-textColor">
                     <tr>
                         <th v-for="header in headers" :key="header" scope="col"
                             class="px-6 py-3.5 font-medium capitalize">
@@ -80,7 +80,7 @@ const emit = defineEmits<{
                             class="whitespace-nowrap px-6 py-4 font-mono text-nuxtGreen">
                             <div v-if="header === 'action'">
                                 <div v-if="!extra" class="flex items-center gap-2">
-                                    <BaseButton class="border-nuxtGreen bg-nuxtGreen/20 text-white"
+                                    <BaseButton class="border-nuxtGreen bg-nuxtGreen/20 text-textColor"
                                         @click="emit('action', rowIndex, 'APPROVED', 1)" text="Approve" />
                                     <BaseButton class="" @click="emit('action', rowIndex, 'REJECTED', 1)"
                                         text="Reject" />
@@ -99,7 +99,7 @@ const emit = defineEmits<{
                     </tr>
 
                     <tr v-if="data.length === 0">
-                        <td class="px-6 py-8 text-center text-white">
+                        <td class="px-6 py-8 text-center text-textColor">
                             No expenses to approve
                         </td>
                     </tr>

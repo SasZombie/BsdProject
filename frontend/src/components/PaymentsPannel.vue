@@ -160,7 +160,7 @@ const handleDownload = async (item: { id: number }) => {
   <div v-show="showButton">
     <form @submit.prevent="postPayment(currentUser!!.token)">
       <div class="px-1 py-2">
-        <h3 class="text-base font-semibold text-white tracking-wide mb-3">
+        <h3 class="text-base font-semibold text-textColor tracking-wide mb-3">
           New Payment
         </h3>
 

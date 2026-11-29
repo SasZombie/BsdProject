@@ -60,7 +60,7 @@ const emit = defineEmits<{
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-300">
 
-                <thead class="border-b border-slate-800 bg-slate-900/60 text-xs uppercase tracking-wider text-white">
+                <thead class="border-b border-slate-800 bg-slate-900/60 text-xs uppercase tracking-wider text-textColor">
                     <tr>
                         <th v-for="header in headers" :key="header" scope="col"
                             class="px-6 py-3.5 font-medium capitalize">
@@ -85,7 +85,7 @@ const emit = defineEmits<{
                     </tr>
 
                     <tr v-if="data.length === 0">
-                        <td class="px-6 py-8 text-center text-white">
+                        <td class="px-6 py-8 text-center text-textColor">
                             No personal expenses pending
                         </td>
                     </tr>

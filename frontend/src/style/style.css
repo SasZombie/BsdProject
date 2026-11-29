@@ -1,6 +1,20 @@
 @import "tailwindcss";
 
+:root {
+  --nuxt-green: #00dc82;
+  --nuxt-black: rgb(10, 10, 10);
+  --text-color: rgb(255, 255, 255);
+}
+
+[data-theme="light"],
+.light {
+  --nuxt-green: #000605;
+  --nuxt-black: #FFFFFF; 
+  --text-color: #000000;     
+}
+
 @theme {
- --color-nuxtGreen: #00DC82;
- --color-nuxtBlack: rgb(10,10,10,1);
+  --color-nuxtGreen: var(--nuxt-green);
+  --color-nuxtBlack: var(--nuxt-black);
+  --color-textColor: var(--text-color);
 }

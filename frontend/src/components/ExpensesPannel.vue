@@ -164,7 +164,7 @@ onMounted(async () => {
     <form @submit.prevent="postExpense(ammountDollars, reason, currentUser!!.token)"
       class="flex flex-wrap items-center gap-2.5 max-w-2xl">
       <div class="px-1 py-2">
-        <h3 class="text-base font-semibold text-white tracking-wide">
+        <h3 class="text-base font-semibold text-textColor tracking-wide">
           New Expense
         </h3>
 
