@@ -26,6 +26,14 @@
     keywordstyle=\color{blue!80!black}
 }
 
+\lstdefinestyle{bashstyle}{
+  basicstyle=\small\ttfamily,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!10},
+  columns=fullflexible
+}
+
 \title{\textbf{Business Analysis\\Multi-sig}}
 \author{\LARGE{Hazaparu Sorin-Daniel}}
 \date{\today}
@@ -937,9 +945,90 @@ The application is developed in Vue (Typescript) built with Vite and styled via 
 \subsection{Auth and Routes}
 Each token is stored inside the active javascript memory. It is automatically cleared when the tab is closed, or if the user goes on the log in page. Each requests attaches the \emph{Authorization: Bearer token} header. A non logged in client cannot access the dashboard without being logged in
 \includegraphics[width=\linewidth, keepaspectratio]{media/Routing.png}
-To not overwhelm the server with requests, the fronend has a Refresh button to request only the necessary information. Additionally, since the token expires every 15 minutes, if the user is active, the frontend will re-request a new token such that the user is not logged out.
-
+To not overwhelm the server with requests, the fronend has a Refresh button to request only the necessary information. Additionally, since the token expires every 15 minutes, if the user is active, the frontend will re-request a new token such that the user is not logged out. \\
 \includegraphics[width=\linewidth, keepaspectratio]{media/LogInPage.png} \\
 \includegraphics[width=\linewidth, keepaspectratio]{media/DashboardPage.png}
+
+\section{DevOps}
+\subsection{Enviroment Config}
+To maintain security across environments and ensure zero sensitive data leaks into source control, the application follows the following:
+
+\begin{enumerate}
+\item Profiles: The Spring Boot backend has profile-specific configurations for dev and testing
+\item Git Hygiene to block all sensitive and build-generated files
+\item Table:
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Config Key} & \textbf{Source} & \textbf{Description} & \textbf{Local Dev} \\
+    \midrule
+    DB\_URL  & Env Variable & JDBC connection URI & jdbc:postgresql://localhost:5432/multisig \\
+    DB\_USER & Env Variable & DB user             & sas \\
+    DB\_PASS & Env Variable & DB password         & [redacted] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{enumerate}
+
+\subsection{Build and Packaging Automation}
+Both services are compiled and packaged into production-ready standalone artifacts using their native toolchains without requiring third-party runtime daemons:
+
+\begin{itemize}
+  \item Backend -> Maven Wrapper: ./mvwn clean package
+  \item Frontend -> Node: npm run build
+\end{itemize}
+
+\begin{enumerate}
+  \item Backend Packaging
+  \begin{itemize}  
+    \item Uses the included Maven Wrapper to guarantee build reproducibility regardless of the host machine's global Maven installation.
+    \item Compiles Java bytecode, executes automated unit and integration tests, and bundles all dependencies into a single runnable fat JAR
+  \end{itemize}
+  \item Frontend Packaging: Transpiles TypeScript into minified ES modules, tree-shakes unused libraries, and optimizes CSS into a lightweight static output directory
+\end{enumerate}
+
+\subsection{CI Pipeline}
+A continuous integration pipeline is implemented using GitHub Actions (.github/workflows/ci.yml). On every pull request and push to the main branch, an isolated runner executes automated build checks and runs the test suite.
+To allow evaluators to inspect and run the project locally, the complete startup procedure is documented below
+\begin{enumerate}
+  \item Prerequisites
+  \begin{itemize}
+    \item JDK 25 or later
+    \item Node.js v20.x or later 
+    \item PostgreSQL 15+ 
+    \item Redis 9.2 or later
+  \end{itemize}
+
+  \item Database init:
+  \begin{enumerate}
+    \item First create the role and databases:
+\begin{lstlisting}[style=bashstyle]
+sudo -u postgres psql -c "CREATE USER sas WITH SUPERUSER PASSWORD '1';"
+sudo -u postgres psql -c "CREATE DATABASE multisig OWNER sas;"
+sudo -u postgres psql -c "CREATE DATABASE multisig_test OWNER sas;"
+\end{lstlisting}
+
+\item Then initialize the db tables (note that \path{ddl-auto=create} can be used from \path{application.properties}).  \end{enumerate}
+
+  \item Start the backend service:
+  \begin{enumerate}
+    \item Fill in \texttt{.env} file with your user and password.
+    \item Run the application:
+\begin{lstlisting}[style=bashstyle]
+./mvnw spring-boot:run -o
+\end{lstlisting}
+  \end{enumerate}
+
+  \item Start the frontend application:
+\begin{lstlisting}[style=bashstyle]
+cd ../frontend
+npm install
+npm run dev
+\end{lstlisting}
+\end{enumerate}
+
+The backend integrates Spring Boot Actuator to provide standardized health monitor.
 
 \end{document}

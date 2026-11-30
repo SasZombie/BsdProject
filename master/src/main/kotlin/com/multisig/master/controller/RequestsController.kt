@@ -58,6 +58,7 @@ class RequestsController(
         @CurrentUser user: AuthUser,
         @Valid @RequestBody request: VetoExpense
     ): ResponseEntity<String> {
+        log.info { "Expense Veto Request" }
 
         val created = expensesService.veto(user.id, request)
         return ResponseEntity.ok("Vetoed")
@@ -90,6 +91,7 @@ class RequestsController(
     fun decideExpense(
         @CurrentUser user: AuthUser, @Valid @RequestBody request: DecideExpense
     ): ResponseEntity<UserExpenseResponseWithDecision> {
+        log.info { "Expense decision request, request by role $user.role" }
 
         val created = expensesService.applyDecision(user.id, request)
         return ResponseEntity.status(HttpStatus.OK).body(created)
