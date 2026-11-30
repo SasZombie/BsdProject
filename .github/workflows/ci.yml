@@ -102,7 +102,7 @@ jobs:
           fi
 
       - name: Store Build Artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: master
           path: master/target/*.jar
@@ -133,7 +133,7 @@ jobs:
         run: npm run build
 
       - name: Store Frontend Artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-build
           path: frontend/dist/ 
