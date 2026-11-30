@@ -66,6 +66,10 @@ jobs:
 
       - name: Build and Package Application
         run: ./mvnw clean package
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
 
       - name: Start Application in Background
         run: |
