@@ -1,6 +1,6 @@
 import { ref, watch } from "vue";
 
-export const theme = ref<"light" | "dark">("light");
+export const theme = ref<"light" | "dark">("dark");
 watch(
   theme,
   (newTheme) => {
