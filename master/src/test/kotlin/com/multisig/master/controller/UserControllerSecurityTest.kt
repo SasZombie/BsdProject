@@ -29,7 +29,7 @@ import tools.jackson.databind.ObjectMapper
 @Import(
     TokenExchangeFilter::class,
     SecurityConfig::class,
-    CurrentUserArgumentResolver::class // Required to resolve @CurrentUser in the controller
+    CurrentUserArgumentResolver::class 
 )
 class UserControllerSecurityTest {
 

@@ -11,6 +11,8 @@
 \usepackage{graphicx}
 \usepackage{calc}
 \usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
 
 \lstdefinelanguage{json}{
     basicstyle=\small\ttfamily,
@@ -32,6 +34,97 @@
   frame=single,
   backgroundcolor=\color{gray!10},
   columns=fullflexible
+}
+
+\definecolor{ktKeyword}{RGB}{0, 51, 179}      
+\definecolor{ktAnnotation}{RGB}{128, 128, 0}   
+\definecolor{ktString}{RGB}{6, 125, 23}        
+\definecolor{ktComment}{RGB}{140, 140, 140}    
+\definecolor{ktNumber}{RGB}{23, 80, 235}       
+\definecolor{ktBackground}{RGB}{248, 249, 250} 
+\definecolor{ktRule}{RGB}{220, 224, 230}       
+
+\lstdefinelanguage{Kotlin}{
+  comment=[l]{//},
+  commentstyle={\color{ktComment}\itshape},
+  morestring=[b]",
+  stringstyle={\color{ktString}},
+  keywords={
+    abstract, actual, as, as?, break, by, class, companion, continue,
+    data, do, dynamic, else, enum, expect, false, final, for, fun,
+    get, if, import, in, !in, infix, init, inline, inner, interface,
+    internal, is, !is, lateinit, noinline, null, object, open, operator,
+    out, override, package, private, protected, public, reified, return,
+    sealed, set, super, suspend, tailrec, this, throw, true, try,
+    typealias, typeof, val, var, vararg, when, where, while
+  },
+  keywordstyle={\color{ktKeyword}\bfseries},
+  morekeywords=[2]{@Test, @BeforeEach, @AfterEach, @ParameterizedTest},
+  keywordstyle=[2]{\color{ktAnnotation}\bfseries},
+  sensitive=true
+}
+
+\lstdefinestyle{kotlinStyle}{
+  language=Kotlin,
+  backgroundcolor=\color{ktBackground},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{ktComment},
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{ktRule},
+  framerule=0.8pt,
+  tabsize=4,
+  columns=fullflexible,
+  keepspaces=true,
+  literate={`}{{\textasciigrave}}1
+}
+
+\definecolor{jsonKey}{RGB}{4, 81, 165}        
+\definecolor{jsonString}{RGB}{163, 21, 21}    
+\definecolor{jsonNumber}{RGB}{9, 134, 88}     
+\definecolor{jsonBool}{RGB}{0, 0, 255}        
+\definecolor{jsonPunct}{RGB}{80, 80, 80}      
+\definecolor{jsonBackground}{RGB}{250, 250, 250}
+\definecolor{jsonRule}{RGB}{225, 228, 232}
+
+\lstdefinelanguage{json}{
+  basicstyle=\ttfamily\footnotesize,
+  stringstyle=\color{jsonString},
+  string=[s]{"}{"},
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{gray}\itshape,
+  keywords={true, false, null},
+  keywordstyle=\color{jsonBool}\bfseries,
+  morekeywords=[2]{
+    name, request, method, header, url, raw, protocol,
+    host, port, path, event, listen, script, type, exec
+  },
+  keywordstyle=[2]{\color{jsonKey}\bfseries},
+  sensitive=true
+}
+
+\lstdefinestyle{jsonStyle}{
+  language=json,
+  backgroundcolor=\color{jsonBackground},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{jsonRule},
+  framerule=0.8pt,
+  tabsize=2,
+  columns=fullflexible,
+  keepspaces=true,
+  literate={'}{{\textquotesingle}}1
 }
 
 \title{\textbf{Business Analysis\\Multi-sig}}
@@ -1030,5 +1123,152 @@ npm run dev
 \end{enumerate}
 
 The backend integrates Spring Boot Actuator to provide standardized health monitor.
+
+\newpage
+\section{QA and Testing}
+\subsection{Testing Strategy}
+Testing verifies that business invariants, security constraints, and data integrity guarantees are actively enforced across code changes. The project implements a multi-tier testing strategy prioritizing high-speed automated feedback: \\
+
+\includegraphics[width=\linewidth, keepaspectratio]{media/Testing.jpeg}
+
+\begin{itemize}
+  \item Unit Testing (JUnit 5, Mockito): Targets isolated @Service domain logic, mock repositories, and boundary conditions.
+  \item Integration and Security Testing (Spring Boot MockBean and MockMcv): Validates the Spring Security filter chain, obfuscated tokens and HTTP status code mappings (200, 201, 400, 403) without launching a full HTTP server.
+  \item API Functional Testing (Postman CLI): End-to-end execution of operational workflows using automated assertion scripts and environment variables for token passing.
+\end{itemize}
+\newpage
+\subsection{Test Implementation Artifacts}
+\begin{itemize}
+  \item Unit Test: Service Business Logic
+
+  \begin{lstlisting}[style=kotlinStyle]
+class UserServiceTest {
+
+    private val userRepository = mockk<UserRepository>()
+    private val passwordEncoder = mockk<Argon2PasswordEncoder>()
+
+    @Test
+    fun `createUser successfully creates a user and hashes password`() {
+
+        val request = UserCreateRequest(
+            name = "John",
+            surname = "Doe",
+            username = "johndoe",
+            password = "rawPassword123",
+            reportsTo = null,
+            role = Role.EMPLOYEE
+        )
+
+        every { userRepository.existsByUsername("johndoe") } returns false
+        every { passwordEncoder.encode("rawPassword123") } returns "hashedArgon2String"
+
+        every { userRepository.save(any()) } answers {
+            val userArg = firstArg<User>()
+            userArg.id = 10L
+            userArg
+        }
+
+        val result = userService.createUser(request)
+
+        assertEquals(10L, result.id)
+        assertEquals("johndoe", result.username)
+        assertEquals(Role.EMPLOYEE, result.role)
+        assertNull(result.reportsTo)
+
+        verify(exactly = 1) { passwordEncoder.encode("rawPassword123") }
+        verify(exactly = 1) { userRepository.save(match { it.passwordHash == "hashedArgon2String" }) }
+    }
+}
+\end{lstlisting}
+\newpage
+\item Security Integration Test: 
+  \begin{lstlisting}[style=kotlinStyle]
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+class UserRepositoryIntegrationTest {
+    @Test
+    fun `persisting and querying user preserves native PostgreSQL role enum`() {
+        val manager = User(
+            name = "Director",
+            surname = "Boss",
+            username = "dboss",
+            passwordHash = "hash123",
+            role = Role.BOARD_DIRECTOR
+        )
+        val savedManager = userRepository.save(manager)
+
+        val employee = User(
+            name = "Dev",
+            surname = "Worker",
+            username = "dworker",
+            passwordHash = "hash456",
+            role = Role.EMPLOYEE,
+            reportsTo = savedManager
+        )
+        val savedEmployee = userRepository.save(employee)
+
+        val retrieved = userRepository.findByUsername("dworker")
+        assertTrue(retrieved.isPresent)
+        assertEquals(Role.EMPLOYEE, retrieved.get().role)
+        assertEquals("dboss", retrieved.get().reportsTo?.username)
+        assertEquals(Role.BOARD_DIRECTOR, retrieved.get().reportsTo?.role)
+    }
+
+  \end{lstlisting}
+\item API Functional Testing with Postman CLI:
+
+  \begin{lstlisting}[style=jsonStyle]
+
+  "name": "1. Health Check (Exempt from Auth)",
+  "request": {
+    "method": "GET",
+    "header": [],
+    "url": {
+      "raw": "http://localhost:8080/actuator/health",
+      "protocol": "http",
+      "host": ["localhost"],
+      "port": "8080",
+      "path": ["actuator", "health"]
+    }
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Health check returns 200 and UP', function () {",
+          "    pm.response.to.have.status(200);",
+          "    pm.expect(pm.response.json().status).to.eql('UP');",
+          "});"
+        ]
+      }
+    }]
+
+\end{lstlisting}
+\end{itemize}
+
+\subsection{Defect Reporting}
+\begin{table}[htbp]
+  \centering
+  \label{tab:defect-severity}
+  \begin{tabularx}{\textwidth}{@{} l X X @{}}
+    \toprule
+    \textbf{Severity Level} & \textbf{Definition} & \textbf{Handling Standard} \\
+    \midrule
+    \textbf{Critical / Blocker} & 
+      Security bypass, data corruption, broken auth, or application crash. & 
+      Blocks build; immediate fix. \\
+    \addlinespace
+    \textbf{Major} & 
+      Broken core user flow with no workaround (e.g., slot lock fails to clear). & 
+      Verified via regression test. \\
+    \addlinespace
+    \textbf{Minor / Cosmetic} & 
+      UI alignment issue, non-critical validation typo, or minor console warning. & 
+      Documented under project ``Known Limitations'' if deferred. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \end{document}
